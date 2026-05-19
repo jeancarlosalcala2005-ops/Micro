@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Colegio Santa María</title>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        
+        html, body { height: 100%; overflow: hidden; }
+        
+        body { 
+            font-family: 'Segoe UI', Arial, sans-serif; 
+            background: #f0f2f5; 
+            color: #333; 
+            font-size: 18px;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .header { 
+            background: linear-gradient(135deg, #1a237e, #283593); 
+            color: white; 
+            padding: 18px 25px; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center;
+            flex-shrink: 0;
+            z-index: 10;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.3);
+        }
+        .header h1 { font-size: 1.5em; font-weight: 700; }
+        .header span { font-size: 1em; opacity: 0.9; }
+        
+        .layout { 
+            display: flex; 
+            flex: 1;
+            overflow: hidden;
+        }
+        
+        /* MENU LATERAL - SCROLL INDEPENDIENTE */
+        .sidebar { 
+            width: 250px; 
+            background: white; 
+            box-shadow: 2px 0 12px rgba(0,0,0,0.06);
+            overflow-y: auto;
+            overflow-x: hidden;
+            flex-shrink: 0;
+            transition: all 0.3s ease;
+        }
+        .sidebar::-webkit-scrollbar { width: 5px; }
+        .sidebar::-webkit-scrollbar-thumb { background: #ccc; border-radius: 10px; }
+        
+        .sidebar-title { 
+            padding: 14px 22px; 
+            font-size: 0.7em; 
+            font-weight: 700; 
+            color: #999; 
+            text-transform: uppercase; 
+            letter-spacing: 1.5px;
+            position: sticky;
+            top: 0;
+            background: white;
+            z-index: 2;
+        }
+        
+        .sidebar a { 
+            display: flex; 
+            align-items: center; 
+            gap: 10px; 
+            padding: 14px 22px; 
+            color: #555; 
+            text-decoration: none; 
+            font-size: 1em; 
+            border-left: 4px solid transparent; 
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .sidebar a:hover { 
+            background: #f5f7fa; 
+            color: #1a237e;
+            padding-left: 26px;
+        }
+        .sidebar a.active { 
+            background: #e8eaf6; 
+            border-left-color: #1a237e; 
+            color: #1a237e; 
+            font-weight: 700;
+        }
+        
+        /* CONTENIDO - SCROLL INDEPENDIENTE */
+        .main { 
+            flex: 1; 
+            padding: 25px 30px; 
+            overflow-y: auto;
+            overflow-x: hidden;
+            transition: all 0.3s ease;
+        }
+        .main::-webkit-scrollbar { width: 8px; }
+        .main::-webkit-scrollbar-thumb { background: #bbb; border-radius: 10px; }
+        
+        .seccion { 
+            display: none;
+            animation: fadeSlide 0.35s ease;
+        }
+        .seccion.active { display: block; }
+        
+        @keyframes fadeSlide {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .main h2 { font-size: 1.6em; margin-bottom: 20px; color: #1a237e; }
+        
+        .stats-row { display: flex; gap: 16px; margin-bottom: 22px; flex-wrap: wrap; }
+        .stat-box { 
+            flex: 1; min-width: 150px; padding: 24px 20px; border-radius: 12px; 
+            color: white; text-align: center; transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        .stat-box:hover { transform: translateY(-4px); box-shadow: 0 8px 25px rgba(0,0,0,0.18); }
+        .stat-box .num { font-size: 2.6em; font-weight: 800; }
+        .stat-box .lbl { font-size: 0.95em; opacity: 0.9; margin-top: 5px; font-weight: 500; }
+        .blue { background: linear-gradient(135deg,#1e88e5,#1565c0); }
+        .green { background: linear-gradient(135deg,#43a047,#2e7d32); }
+        .orange { background: linear-gradient(135deg,#fb8c00,#ef6c00); }
+        .purple { background: linear-gradient(135deg,#8e24aa,#6a1b9a); }
+        
+        .card { 
+            background: white; border-radius: 12px; 
+            box-shadow: 0 2px 10px rgba(0,0,0,0.06); 
+            margin-bottom: 20px;
+            transition: box-shadow 0.2s;
+        }
+        .card:hover { box-shadow: 0 4px 20px rgba(0,0,0,0.1); }
+        .card-header { padding: 16px 22px; border-bottom: 1px solid #eee; font-weight: 700; font-size: 1.1em; }
+        .card-body { padding: 20px 22px; }
+        
+        table { width: 100%; border-collapse: collapse; font-size: 1em; }
+        th { 
+            background: #f5f6fa; padding: 14px 16px; text-align: left; 
+            font-weight: 700; color: #555; border-bottom: 2px solid #e0e0e0; 
+            font-size: 0.85em; text-transform: uppercase; letter-spacing: 0.5px;
+        }
+        td { padding: 13px 16px; border-bottom: 1px solid #f0f0f0; }
+        tr { transition: background 0.15s; }
+        tr:hover td { background: #fafbfd; }
+        
+        .form-row { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; }
+        .form-group { flex: 1; min-width: 150px; }
+        .form-group label { display: block; font-size: 0.8em; font-weight: 700; color: #666; margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.5px; }
+        input, select { 
+            width: 100%; padding: 12px 14px; border: 2px solid #e0e0e0; border-radius: 8px; 
+            font-size: 1em; font-family: inherit; transition: border 0.2s, box-shadow 0.2s;
+        }
+        input:focus, select:focus { border-color: #1a237e; outline: none; box-shadow: 0 0 0 3px rgba(26,35,126,0.1); }
+        
+        .btn { 
+            padding: 12px 22px; border: none; border-radius: 8px; cursor: pointer; 
+            font-weight: 700; font-size: 0.95em; color: white; background: #1a237e;
+            transition: all 0.2s;
+        }
+        .btn:hover { background: #0d1452; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(26,35,126,0.3); }
+        .btn:active { transform: scale(0.97); }
+        
+        .badge { 
+            display: inline-block; padding: 5px 12px; border-radius: 20px; 
+            font-size: 0.8em; font-weight: 600; background: #e8eaf6; color: #1a237e; margin: 2px;
+        }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        
+        footer { 
+            background: #1a237e; color: rgba(255,255,255,0.8); 
+            text-align: center; padding: 16px; font-size: 0.85em;
+            flex-shrink: 0;
+        }
+        footer p { margin: 4px 0; }
+        
+        /* RESPONSIVE */
+        @media (max-width: 900px) {
+            .sidebar { width: 60px; }
+            .sidebar a { padding: 14px 10px; justify-content: center; font-size: 1.2em; }
+            .sidebar a span:last-child { display: none; }
+            .sidebar-title { display: none; }
+            .main { padding: 16px; }
+            .grid-2 { grid-template-columns: 1fr; }
+        }
+        
+        @media (max-width: 500px) {
+            body { font-size: 16px; }
+            .header h1 { font-size: 1.1em; }
+            .stat-box { min-width: 100px; padding: 16px; }
+            .stat-box .num { font-size: 2em; }
+            input, select, .btn { padding: 10px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <h1>🎓 Colegio Santa María</h1>
+    <span>👤 Administrador</span>
+</div>
+
+<div class="layout">
+    <!-- MENU LATERAL -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-title">Navegación</div>
+        <a onclick="mostrarSeccion('inicio')" class="active"><span>📊</span> <span>Panel de Control</span></a>
+        <a onclick="mostrarSeccion('estudiantes')"><span>👨‍🎓</span> <span>Estudiantes</span></a>
+        <a onclick="mostrarSeccion('profesores')"><span>👨‍🏫</span> <span>Profesores</span></a>
+        <a onclick="mostrarSeccion('materias')"><span>📚</span> <span>Materias</span></a>
+        <a onclick="mostrarSeccion('notas')"><span>📝</span> <span>Calificaciones</span></a>
+        <a onclick="mostrarSeccion('ranking')"><span>🏆</span> <span>Ranking</span></a>
+        <div class="sidebar-title" style="margin-top:10px">Sistema</div>
+        <a onclick="guardarDatos()"><span>💾</span> <span>Guardar</span></a>
+        <a onclick="cargarDatos()"><span>📂</span> <span>Cargar</span></a>
+    </div>
+    
+    <!-- CONTENIDO -->
+    <div class="main" id="contenido"></div>
+</div>
+
+<footer>
+    <p>📍 Av. Principal #123 - Caracas, Venezuela | 📞 0212-555-0000 | ✉️ info@colegiosantamaria.edu</p>
+    <p style="opacity:0.7">© 2026 Colegio Santa María - Todos los derechos reservados</p>
+</footer>
+
+<script>
+// ========== CLASES (POO) ==========
+let contadorID = 0;
+function generarID(prefijo) { contadorID++; return prefijo + "-" + String(contadorID).padStart(4, '0'); }
+
+class Usuario {
+    constructor(nombre, correo) {
+        this._id = generarID('USR');
+        this._nombre = nombre;
+        this._correo = correo;
+        this._activo = true;
+    }
+    get id() { return this._id; }
+    get nombre() { return this._nombre; }
+    set nombre(valor) { this._nombre = valor; }
+    get correo() { return this._correo; }
+    get activo() { return this._activo; }
+}
+
+class Estudiante extends Usuario {
+    constructor(nombre, correo, grado, seccion) {
+        super(nombre, correo);
+        this._grado = grado;
+        this._seccion = seccion;
+        this._materias = [];
+    }
+    get grado() { return this._grado; }
+    get seccion() { return this._seccion; }
+    get materias() { return this._materias; }
+    inscribir(materia) { if (!this._materias.includes(materia)) this._materias.push(materia); }
+    calcularPromedio() {
+        let notas = sistema.notas.filter(n => n.estudiante === this);
+        if (notas.length === 0) return 0;
+        let materiasMap = {};
+        notas.forEach(n => {
+            if (!materiasMap[n.materia]) materiasMap[n.materia] = [];
+            materiasMap[n.materia].push(n.valor);
+        });
+        let promedios = Object.values(materiasMap).map(arr => arr.reduce((a,b) => a+b, 0) / arr.length);
+        return promedios.reduce((a,b) => a+b, 0) / promedios.length;
+    }
+}
+
+class Profesor extends Usuario {
+    constructor(nombre, correo, especialidad, numEmpleado) {
+        super(nombre, correo);
+        this._especialidad = especialidad;
+        this._numEmpleado = numEmpleado;
+        this._materias = [];
+    }
+    get especialidad() { return this._especialidad; }
+    get numEmpleado() { return this._numEmpleado; }
+    get materias() { return this._materias; }
+    asignar(materia) { if (!this._materias.includes(materia)) this._materias.push(materia); }
+}
+
+class Materia {
+    constructor(nombre, codigo, creditos) {
+        this._id = generarID('MAT');
+        this._nombre = nombre;
+        this._codigo = codigo;
+        this._creditos = creditos;
+        this._activa = true;
+    }
+    get id() { return this._id; }
+    get nombre() { return this._nombre; }
+    get codigo() { return this._codigo; }
+    get creditos() { return this._creditos; }
+    get activa() { return this._activa; }
+}
+
+class Nota {
+    constructor(estudiante, materia, profesor, valor, tipo) {
+        this.estudiante = estudiante;
+        this.materia = materia;
+        this.profesor = profesor;
+        this.valor = valor;
+        this.tipo = tipo;
+        this.fecha = new Date();
+    }
+}
+
+// ========== SISTEMA ==========
+const sistema = {
+    estudiantes: [], profesores: [], materias: [], notas: [],
+    totalEstudiantes() { return this.estudiantes.length; },
+    totalProfesores() { return this.profesores.length; },
+    totalMaterias() { return this.materias.length; },
+    totalNotas() { return this.notas.length; },
+    ranking() {
+        return this.estudiantes.map(e => ({nombre: e.nombre, grado: e.grado, seccion: e.seccion, promedio: e.calcularPromedio()}))
+            .sort((a,b) => b.promedio - a.promedio);
+    }
+};
+
+// ========== DATOS DE EJEMPLO ==========
+function crearDatosEjemplo() {
+    const m1 = new Materia("Matemáticas", "MAT-101", 4);
+    const m2 = new Materia("Lenguaje", "LEN-201", 3);
+    const m3 = new Materia("Ciencias", "CIE-301", 4);
+    const m4 = new Materia("Historia", "HIS-401", 3);
+    const m5 = new Materia("Inglés", "ING-501", 3);
+    sistema.materias = [m1, m2, m3, m4, m5];
+    
+    const nombres = [
+        ["María Fernanda García", "5to", "A"], ["Juan Carlos Pérez", "5to", "A"],
+        ["Ana Valentina López", "3ro", "B"], ["Pedro Antonio Ruiz", "3ro", "B"],
+        ["Sofía Elena Hernández", "5to", "A"], ["Diego Alejandro Morales", "4to", "C"],
+        ["Luis Miguel Rojas", "4to", "C"], ["Carmen Elena Díaz", "2do", "A"],
+    ];
+    
+    nombres.forEach(([nom, g, s]) => {
+        sistema.estudiantes.push(new Estudiante(nom, nom.toLowerCase().replace(/ /g,'.')+'@colegio.edu', g, s));
+    });
+    
+    const p1 = new Profesor("Dr. Carlos Mendoza", "carlos@colegio.edu", "Matemáticas", "EMP-001");
+    const p2 = new Profesor("Lic. Patricia Silva", "patricia@colegio.edu", "Lenguaje", "EMP-002");
+    const p3 = new Profesor("Prof. Jorge Ramírez", "jorge@colegio.edu", "Ciencias", "EMP-003");
+    sistema.profesores = [p1, p2, p3];
+    
+    p1.asignar(m1);
+    p2.asignar(m2); p2.asignar(m4); p2.asignar(m5);
+    p3.asignar(m3);
+    
+    sistema.estudiantes.forEach(e => {
+        [m1, m2, m3, m4, m5].slice(0, 2 + Math.floor(Math.random()*3)).forEach(m => e.inscribir(m));
+    });
+    
+    sistema.estudiantes.forEach(e => {
+        e.materias.slice(0, 2).forEach(m => {
+            const prof = [p1,p2,p3].find(p => p.materias.includes(m)) || p1;
+            sistema.notas.push(new Nota(e, m, prof, Math.round((5 + Math.random()*15)*10)/10, "Examen"));
+            sistema.notas.push(new Nota(e, m, prof, Math.round((5 + Math.random()*15)*10)/10, "Tarea"));
+        });
+    });
+}
+
+// ========== INTERFAZ ==========
+function mostrarSeccion(nombre) {
+    document.querySelectorAll('.sidebar a').forEach(a => a.classList.remove('active'));
+    event.target.closest('a').classList.add('active');
+    
+    const div = document.getElementById('contenido');
+    div.scrollTop = 0;
+    
+    if (nombre === 'inicio') div.innerHTML = paginaInicio();
+    else if (nombre === 'estudiantes') div.innerHTML = paginaEstudiantes();
+    else if (nombre === 'profesores') div.innerHTML = paginaProfesores();
+    else if (nombre === 'materias') div.innerHTML = paginaMaterias();
+    else if (nombre === 'notas') div.innerHTML = paginaNotas();
+    else if (nombre === 'ranking') div.innerHTML = paginaRanking();
+}
+
+function filaEstudiante(e) {
+    const prom = e.calcularPromedio().toFixed(1);
+    const color = prom >= 10 ? '#2e7d32' : '#c62828';
+    const mats = e.materias.map(m => `<span class="badge">${m.nombre}</span>`).join(' ') || 'Sin materias';
+    return `<tr><td>${e.nombre}</td><td>${e.grado}</td><td>${e.seccion}</td><td style="font-size:0.85em">${mats}</td><td style="color:${color};font-weight:700;font-size:1.1em">${prom}</td></tr>`;
+}
+
+function paginaInicio() {
+    const filas = sistema.estudiantes.slice(0, 5).map(e => filaEstudiante(e)).join('');
+    const ranking = sistema.ranking().slice(0, 5);
+    const filasRank = ranking.map((r, i) => {
+        const medalla = ['🥇','🥈','🥉'][i] || (i+1);
+        return `<tr><td style="font-size:1.5em">${medalla}</td><td>${r.nombre}</td><td>${r.grado} "${r.seccion}"</td><td style="font-weight:700;color:#1565c0;font-size:1.2em">${r.promedio.toFixed(1)}</td></tr>`;
+    }).join('');
+    
+    return `
+        <h2>📊 Panel de Control</h2>
+        <div class="stats-row">
+            <div class="stat-box blue"><div class="num">${sistema.totalEstudiantes()}</div><div class="lbl">Estudiantes</div></div>
+            <div class="stat-box green"><div class="num">${sistema.totalProfesores()}</div><div class="lbl">Profesores</div></div>
+            <div class="stat-box orange"><div class="num">${sistema.totalMaterias()}</div><div class="lbl">Materias</div></div>
+            <div class="stat-box purple"><div class="num">${sistema.totalNotas()}</div><div class="lbl">Calificaciones</div></div>
+        </div>
+        <div class="grid-2">
+            <div class="card">
+                <div class="card-header">📋 Estudiantes Recientes</div>
+                <div class="card-body"><table><tr><th>Nombre</th><th>Grado</th><th>Secc</th><th>Materias</th><th>Prom</th></tr>${filas}</table></div>
+            </div>
+            <div class="card">
+                <div class="card-header">🏆 Mejores Promedios</div>
+                <div class="card-body"><table><tr><th>#</th><th>Nombre</th><th>Curso</th><th>Prom</th></tr>${filasRank}</table></div>
+            </div>
+        </div>`;
+}
+
+function paginaEstudiantes() {
+    const filas = sistema.estudiantes.map(e => filaEstudiante(e)).join('');
+    const opsEst = sistema.estudiantes.map(e => `<option value="${e.id}">${e.nombre}</option>`).join('');
+    const opsMat = sistema.materias.filter(m => m.activa).map(m => `<option value="${m.id}">${m.nombre}</option>`).join('');
+    
+    return `
+        <h2>👨‍🎓 Gestión de Estudiantes</h2>
+        <div class="card">
+            <div class="card-header">➕ Registrar Nuevo Estudiante</div>
+            <div class="card-body">
+                <div class="form-row">
+                    <div class="form-group"><label>Nombre Completo</label><input id="e-nombre" placeholder="Ej: María García"></div>
+                    <div class="form-group"><label>Correo</label><input id="e-correo" placeholder="correo@colegio.edu"></div>
+                    <div class="form-group"><label>Grado</label><select id="e-grado"><option>1ro</option><option>2do</option><option>3ro</option><option>4to</option><option>5to</option><option>6to</option></select></div>
+                    <div class="form-group"><label>Sección</label><select id="e-seccion"><option>A</option><option>B</option><option>C</option><option>D</option></select></div>
+                    <div class="form-group"><label>&nbsp;</label><button class="btn" onclick="agregarEstudiante()">Registrar</button></div>
+                </div>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-header">📋 Lista de Estudiantes (${sistema.totalEstudiantes()})</div>
+            <div class="card-body"><table><tr><th>Nombre</th><th>Grado</th><th>Secc</th><th>Materias</th><th>Prom</th></tr>${filas}</table></div>
+        </div>
+        <div class="card">
+            <div class="card-header">📝 Inscribir en Materia</div>
+            <div class="card-body">
+                <div class="form-row">
+                    <div class="form-group"><label>Estudiante</label><select id="ins-estudiante">${opsEst}</select></div>
+                    <div class="form-group"><label>Materia</label><select id="ins-materia">${opsMat}</select></div>
+                    <div class="form-group"><label>&nbsp;</label><button class="btn" onclick="inscribirEstudiante()">Inscribir</button></div>
+                </div>
+            </div>
+        </div>`;
+}
+
+function paginaProfesores() {
+    const filas = sistema.profesores.map(p => `<tr><td>${p.nombre}</td><td>${p.especialidad}</td><td>${p.materias.map(m=>m.nombre).join(', ')||'Sin asignaciones'}</td></tr>`).join('');
+    const opsProf = sistema.profesores.map(p => `<option value="${p.id}">${p.nombre}</option>`).join('');
+    const opsMat = sistema.materias.filter(m => m.activa).map(m => `<option value="${m.id}">${m.nombre}</option>`).join('');
+    
+    return `
+        <h2>👨‍🏫 Gestión de Profesores</h2>
+        <div class="card">
+            <div class="card-header">➕ Registrar Nuevo Profesor</div>
+            <div class="card-body">
+                <div class="form-row">
+                    <div class="form-group"><label>Nombre</label><input id="p-nombre"></div>
+                    <div class="form-group"><label>Correo</label><input id="p-correo"></div>
+                    <div class="form-group"><label>Especialidad</label><input id="p-especialidad"></div>
+                    <div class="form-group"><label>Núm. Empleado</label><input id="p-num"></div>
+                    <div class="form-group"><label>&nbsp;</label><button class="btn" onclick="agregarProfesor()">Registrar</button></div>
+                </div>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-header">📋 Profesores</div>
+            <div class="card-body"><table><tr><th>Nombre</th><th>Especialidad</th><th>Materias</th></tr>${filas}</table></div>
+        </div>
+        <div class="card">
+            <div class="card-header">📚 Asignar Materia</div>
+            <div class="card-body">
+                <div class="form-row">
+                    <div class="form-group"><label>Profesor</label><select id="asig-profesor">${opsProf}</select></div>
+                    <div class="form-group"><label>Materia</label><select id="asig-materia">${opsMat}</select></div>
+                    <div class="form-group"><label>&nbsp;</label><button class="btn" onclick="asignarMateriaProfesor()">Asignar</button></div>
+                </div>
+            </div>
+        </div>`;
+}
+
+function paginaMaterias() {
+    const filas = sistema.materias.map(m => `<tr><td>${m.activa?'✅':'❌'}</td><td>${m.nombre}</td><td>${m.codigo}</td><td>${m.creditos}</td></tr>`).join('');
+    return `
+        <h2>📚 Gestión de Materias</h2>
+        <div class="card">
+            <div class="card-header">➕ Agregar Materia</div>
+            <div class="card-body">
+                <div class="form-row">
+                    <div class="form-group"><label>Nombre</label><input id="m-nombre"></div>
+                    <div class="form-group"><label>Código</label><input id="m-codigo"></div>
+                    <div class="form-group"><label>Créditos</label><input id="m-creditos" type="number" value="3"></div>
+                    <div class="form-group"><label>&nbsp;</label><button class="btn" onclick="agregarMateria()">Agregar</button></div>
+                </div>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-header">📋 Materias (${sistema.totalMaterias()})</div>
+            <div class="card-body"><table><tr><th>Estado</th><th>Nombre</th><th>Código</th><th>Créditos</th></tr>${filas}</table></div>
+        </div>`;
+}
+
+function paginaNotas() {
+    const opsEst = sistema.estudiantes.map(e => `<option value="${e.id}">${e.nombre}</option>`).join('');
+    const opsProf = sistema.profesores.map(p => `<option value="${p.id}">${p.nombre}</option>`).join('');
+    const opsMat = sistema.materias.filter(m => m.activa).map(m => `<option value="${m.id}">${m.nombre}</option>`).join('');
+    
+    return `
+        <h2>📝 Registro de Calificaciones</h2>
+        <div class="card">
+            <div class="card-header">Nueva Calificación</div>
+            <div class="card-body">
+                <div class="form-row">
+                    <div class="form-group"><label>Estudiante</label><select id="nota-estudiante">${opsEst}</select></div>
+                    <div class="form-group"><label>Profesor</label><select id="nota-profesor">${opsProf}</select></div>
+                    <div class="form-group"><label>Materia</label><select id="nota-materia">${opsMat}</select></div>
+                    <div class="form-group"><label>Nota (0-20)</label><input id="nota-valor" type="number" step="0.1" min="0" max="20" placeholder="15"></div>
+                    <div class="form-group"><label>Tipo</label><select id="nota-tipo"><option>Examen</option><option>Tarea</option><option>Proyecto</option><option>Laboratorio</option></select></div>
+                    <div class="form-group"><label>&nbsp;</label><button class="btn" onclick="registrarNota()">Registrar</button></div>
+                </div>
+            </div>
+        </div>`;
+}
+
+function paginaRanking() {
+    const ranking = sistema.ranking();
+    const filas = ranking.map((r, i) => {
+        const medalla = ['🥇','🥈','🥉'][i] || (i+1);
+        return `<tr><td style="font-size:1.5em">${medalla}</td><td>${r.nombre}</td><td>${r.grado} "${r.seccion}"</td><td style="font-weight:700;color:#1565c0;font-size:1.2em">${r.promedio.toFixed(1)}</td></tr>`;
+    }).join('');
+    return `
+        <h2>🏆 Ranking Estudiantil</h2>
+        <div class="card">
+            <div class="card-header">Ranking General</div>
+            <div class="card-body"><table><tr><th>#</th><th>Nombre</th><th>Curso</th><th>Promedio</th></tr>${filas}</table></div>
+        </div>`;
+}
+
+// ========== ACCIONES ==========
+function agregarEstudiante() {
+    const e = new Estudiante(
+        document.getElementById('e-nombre').value,
+        document.getElementById('e-correo').value,
+        document.getElementById('e-grado').value,
+        document.getElementById('e-seccion').value
+    );
+    sistema.estudiantes.push(e);
+    mostrarSeccion('estudiantes');
+}
+
+function agregarProfesor() {
+    sistema.profesores.push(new Profesor(
+        document.getElementById('p-nombre').value,
+        document.getElementById('p-correo').value,
+        document.getElementById('p-especialidad').value,
+        document.getElementById('p-num').value
+    ));
+    mostrarSeccion('profesores');
+}
+
+function agregarMateria() {
+    sistema.materias.push(new Materia(
+        document.getElementById('m-nombre').value,
+        document.getElementById('m-codigo').value,
+        parseInt(document.getElementById('m-creditos').value)
+    ));
+    mostrarSeccion('materias');
+}
+
+function inscribirEstudiante() {
+    const est = sistema.estudiantes.find(e => e.id === document.getElementById('ins-estudiante').value);
+    const mat = sistema.materias.find(m => m.id === document.getElementById('ins-materia').value);
+    if (est && mat) est.inscribir(mat);
+    mostrarSeccion('estudiantes');
+}
+
+function asignarMateriaProfesor() {
+    const prof = sistema.profesores.find(p => p.id === document.getElementById('asig-profesor').value);
+    const mat = sistema.materias.find(m => m.id === document.getElementById('asig-materia').value);
+    if (prof && mat) prof.asignar(mat);
+    mostrarSeccion('profesores');
+}
+
+function registrarNota() {
+    const est = sistema.estudiantes.find(e => e.id === document.getElementById('nota-estudiante').value);
+    const prof = sistema.profesores.find(p => p.id === document.getElementById('nota-profesor').value);
+    const mat = sistema.materias.find(m => m.id === document.getElementById('nota-materia').value);
+    const valor = parseFloat(document.getElementById('nota-valor').value);
+    const tipo = document.getElementById('nota-tipo').value;
+    if (est && prof && mat && valor) sistema.notas.push(new Nota(est, mat, prof, valor, tipo));
+    mostrarSeccion('notas');
+}
+
+function guardarDatos() {
+    const datos = {
+        estudiantes: sistema.estudiantes.map(e => ({nombre: e.nombre, correo: e.correo, grado: e.grado, seccion: e.seccion, materias: e.materias.map(m => m.id)})),
+        profesores: sistema.profesores.map(p => ({nombre: p.nombre, correo: p.correo, especialidad: p.especialidad, numEmpleado: p.numEmpleado, materias: p.materias.map(m => m.id)})),
+        materias: sistema.materias.map(m => ({nombre: m.nombre, codigo: m.codigo, creditos: m.creditos, activa: m.activa})),
+    };
+    localStorage.setItem('colegio_datos', JSON.stringify(datos));
+    alert('✅ Datos guardados');
+}
+
+function cargarDatos() { alert('📂 Recarga la página para cargar'); }
+
+// ========== INICIAR ==========
+crearDatosEjemplo();
+mostrarSeccion('inicio');
+</script>
+</body>
+</html>
